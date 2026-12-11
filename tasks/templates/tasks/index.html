@@ -1,0 +1,252 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow | My Tasks</title>
+
+    <link rel="stylesheet"
+          href="{% static 'tasks/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Header -->
+
+    <header class="header">
+
+        <div class="logo">
+            <div class="logo-icon">✓</div>
+            <div>
+                <h2>TaskFlow</h2>
+                <small>Personal Task Manager</small>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <span class="status-dot"></span>
+            <span>My Workspace</span>
+        </div>
+
+    </header>
+
+
+    <!-- Main Content -->
+
+    <main class="main-content">
+
+        <div class="welcome-section">
+
+            <div>
+                <p class="subtitle">YOUR WORKSPACE</p>
+                <h1>Manage Your Tasks</h1>
+                <p class="welcome-text">
+                    Organize your day and get things done.
+                </p>
+            </div>
+
+            <div class="date-box">
+                <span>✦</span> Stay Productive
+            </div>
+
+        </div>
+
+
+        <!-- Statistics -->
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-icon purple">▣</div>
+                <div>
+                    <p>Total Tasks</p>
+                    <h2 id="totalTasks">0</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <div>
+                    <p>Completed</p>
+                    <h2 id="completedTasks">0</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">◷</div>
+                <div>
+                    <p>Pending</p>
+                    <h2 id="pendingTasks">0</h2>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- Add Task -->
+
+        <section class="task-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Create a Task</h2>
+                    <p>Add something you want to accomplish.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="add-form">
+
+                {% csrf_token %}
+
+                <input
+                    type="text"
+                    name="title"
+                    placeholder="What needs to be done?"
+                    required
+                >
+
+                <button type="submit" class="add-button">
+                    + Add Task
+                </button>
+
+            </form>
+
+        </section>
+        
+
+        <!-- Task List -->
+
+        <section class="task-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My Tasks</h2>
+                    <p>Keep track of your daily activities.</p>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <span>⌕</span>
+                <input
+                    type="text"
+                    id="searchTask"
+                    placeholder="Search your tasks..."
+                >
+            </div>
+
+<div class="filter-buttons">
+
+    <button class="filter-btn active" data-filter="all">
+        All Tasks
+    </button>
+
+    <button class="filter-btn" data-filter="pending">
+        Pending
+    </button>
+
+    <button class="filter-btn" data-filter="completed">
+        Completed
+    </button>
+
+</div>
+
+
+
+            <ul id="taskList">
+
+                {% for task in tasks %}
+
+                    <li class="task-card"
+                        data-completed="{{ task.completed|yesno:'true,false' }}">
+
+                        <span class="task-title {% if task.completed %}done{% endif %}">
+                            {{ task.title }}
+                        </span>
+
+                        <div class="task-actions">
+
+                            {% if not task.completed %}
+
+                                <form method="POST"
+                                      action="{% url 'complete_task' task.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button class="complete-btn"
+                                            type="submit">
+                                        ✓ Complete
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <button class="complete-btn completed-btn" disabled>
+                                     ✓ Completed
+                                </button>
+
+                            {% endif %}
+
+
+                            <form method="GET"
+                                  action="{% url 'edit_task' task.id %}">
+
+                                <button class="edit-btn" type="submit">
+                                    ✎ Edit
+                                </button>
+
+                            </form>
+
+
+                            <form method="POST"
+                                  action="{% url 'delete_task' task.id %}">
+
+                                {% csrf_token %}
+
+                                <button class="delete-btn" type="submit">
+                                    ✕ Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </li>
+
+                {% empty %}
+
+                    <li class="empty-state">
+                        <div class="empty-icon">✓</div>
+                        <h3>No tasks yet!</h3>
+                        <p>Add your first task to get started.</p>
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+            <p id="noSearchResult" class="no-result" hidden>
+                No matching tasks found.
+            </p>
+
+        </section>
+
+        <footer>
+            Made with care · TaskFlow
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{% static 'tasks/script.js' %}"></script>
+
+</body>
+</html>
